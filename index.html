@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Torque Thief</title>
+<meta name="description" content="A ferret, a stolen torque wrench and one very annoyed bear. Dodge, jump and roll through race week, then post your score.">
+<meta property="og:title" content="Torque Thief">
+<meta property="og:description" content="A ferret, a stolen torque wrench and one very annoyed bear. How far can you get?">
+<meta property="og:type" content="website">
+<meta property="og:image" content="preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#d2600f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body data-screen="loading" data-input="keys">
+<canvas id="game" aria-label="Torque Thief game view"></canvas>
+
+<!-- every icon in the game is one of these symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe071"/><stop offset=".5" stop-color="#ffc22e"/><stop offset="1" stop-color="#e0901b"/></linearGradient>
+  <linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2b"/><stop offset=".55" stop-color="#e76a12"/><stop offset="1" stop-color="#c8570b"/></linearGradient>
+  <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f6fa"/><stop offset=".5" stop-color="#b9c4cf"/><stop offset="1" stop-color="#7d8995"/></linearGradient>
+  <symbol id="i-nut" viewBox="0 0 48 48"><path d="M14.5 4.5h19a4 4 0 0 1 3.4 2l8.2 15.5a4 4 0 0 1 0 4l-8.2 15.5a4 4 0 0 1-3.4 2h-19a4 4 0 0 1-3.4-2L2.9 26a4 4 0 0 1 0-4L11.1 6.5a4 4 0 0 1 3.4-2z" fill="url(#gGold)" stroke="#8a5207" stroke-width="2.5"/><path d="M14.5 8.5h19L41 22" fill="none" stroke="#fff3c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><circle cx="24" cy="24" r="9.5" fill="#1d2126" stroke="#8a5207" stroke-width="2.5"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 48 48"><path d="M14.5 4.5h19a4 4 0 0 1 3.4 2l8.2 15.5a4 4 0 0 1 0 4l-8.2 15.5a4 4 0 0 1-3.4 2h-19a4 4 0 0 1-3.4-2L2.9 26a4 4 0 0 1 0-4L11.1 6.5a4 4 0 0 1 3.4-2z" fill="#ffd21f"/><circle cx="24" cy="24" r="14" fill="#1d2126"/><path d="M27.5 11.5 15.5 26.3h7L20.3 37 32.5 21.7h-7z" fill="#ffd21f"/></symbol>
+  <symbol id="i-socket" viewBox="0 0 48 48"><path d="M11 13v22c0 4.6 5.8 8 13 8s13-3.4 13-8V13z" fill="url(#gSteel)" stroke="#3c454f" stroke-width="2.5"/><ellipse cx="24" cy="13" rx="13" ry="8" fill="#e6edf3" stroke="#3c454f" stroke-width="2.5"/><path d="m18 9.3 6-1.3 6 1.3 1.5 3.7-1.5 3.7-6 1.3-6-1.3-1.5-3.7z" fill="#1d2126"/><path d="M11 27c1.5 3.8 6.6 6.5 13 6.5S35.5 30.8 37 27" fill="none" stroke="#12b5a6" stroke-width="5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 48 48"><path d="M29 3 8.5 27.5H21L17.5 45 39.5 19.5H27z" fill="currentColor"/></symbol>
+  <symbol id="i-magnet" viewBox="0 0 48 48"><path d="M7 7h12v18a5 5 0 0 0 10 0V7h12v18a17 17 0 0 1-34 0z" fill="#e8322b" stroke="#1d2126" stroke-width="3" stroke-linejoin="round"/><path d="M7 7h12v9H7zM29 7h12v9H29z" fill="#f2f6fa" stroke="#1d2126" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wing" viewBox="0 0 48 48"><path d="M4 9h7v27H4zM37 9h7v27h-7z" fill="#d2600f" stroke="#1d2126" stroke-width="2.8" stroke-linejoin="round"/><path d="M11 13c8 4.5 18 4.5 26 0v6.5c-8 4.5-18 4.5-26 0zM11 25c8 4.5 18 4.5 26 0v6.5c-8 4.5-18 4.5-26 0z" fill="#39b8ff" stroke="#1d2126" stroke-width="2.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-impact" viewBox="0 0 48 48"><path d="M8 9h22a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5H8a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z" fill="#ffd21f" stroke="#1d2126" stroke-width="2.8"/><path d="M35 13.5h8v8h-8z" fill="#b9c4cf" stroke="#1d2126" stroke-width="2.8" stroke-linejoin="round"/><path d="M10 26h11l-2 10h2.5v6H7v-6h1.5z" fill="#2b3138" stroke="#1d2126" stroke-width="2.8" stroke-linejoin="round"/><path d="M11 14.5h13M11 20h9" stroke="#1d2126" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 48 48"><path d="M13 8.5c0-3 3-4.7 5.5-3.2l22 14.5c2.3 1.5 2.3 4.9 0 6.4l-22 14.5c-2.5 1.5-5.5-.2-5.5-3.2z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 48 48"><rect x="10" y="8" width="10.5" height="32" rx="3.5" fill="currentColor"/><rect x="27.5" y="8" width="10.5" height="32" rx="3.5" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 48 48"><path d="M24 6 4.5 22.5a2 2 0 0 0 1.3 3.5H10v13a3 3 0 0 0 3 3h7V30h8v12h7a3 3 0 0 0 3-3V26h4.2a2 2 0 0 0 1.3-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 48 48"><path d="M13 10H5.5c0 9 3 14.5 9.5 15.5M35 10h7.5c0 9-3 14.5-9.5 15.5" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 5h24v13c0 8-5 13-9 14.5V37h5a3 3 0 0 1 3 3v3H13v-3a3 3 0 0 1 3-3h5v-4.5C17 31 12 26 12 18z" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 48 48"><path d="M37.5 27.5A14.5 14.5 0 1 1 33 13.3" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M41.5 4.5v16h-16z" fill="currentColor"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 48 48"><path d="M6 17h8L25 7v34L14 31H6z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M32 17c3.5 4 3.5 10 0 14M37.5 11c7 7.5 7 18.5 0 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-muted" viewBox="0 0 48 48"><path d="M6 17h8L25 7v34L14 31H6z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m32 18 12 12M44 18 32 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+  <symbol id="i-dial" viewBox="0 0 48 48"><path d="M8.5 37a19 19 0 1 1 31 0" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="m21 27 12.5-12.5L27 31z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="29" r="5" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 48 48"><path d="m9 25 10 10.5L39.5 12" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 48 60"><path d="M17 31V9.5a5 5 0 0 1 10 0V24l11 3.2c3.4 1 5.6 4.2 5.2 7.8l-1.7 13.5A9 9 0 0 1 32.6 56H22c-3 0-5.8-1.5-7.4-4L5.3 38c-1.5-2.3-.9-5.3 1.4-6.8 2.1-1.4 4.8-1 6.5.8z" fill="#faf6ee" stroke="#1d2126" stroke-width="3.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 48 48"><path d="M22 6.5 4.5 22a2.7 2.7 0 0 0 0 4L22 41.5c1.7 1.5 4 .5 4-1.8V32h15a3 3 0 0 0 3-3V19a3 3 0 0 0-3-3H26V8.3c0-2.3-2.3-3.3-4-1.8z" fill="currentColor"/></symbol>
+  <symbol id="i-cone" viewBox="0 0 48 48"><path d="M20 6a4 4 0 0 1 8 0l9 31H11z" fill="#ff7a1a"/><path d="M17.3 17h13.4l2.6 9H14.7z" fill="#faf6ee"/><path d="M5 36.5h38a2 2 0 0 1 2 2V42a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3.5a2 2 0 0 1 2-2z" fill="#d2600f"/></symbol>
+  <symbol id="i-tyre" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#1d2126"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#ffd21f" stroke-width="2.5" stroke-dasharray="20 14.5"/><circle cx="24" cy="24" r="11" fill="#12b5a6"/><path d="M24 15v18M16.2 19.5l15.6 9M16.2 28.5l15.6-9" stroke="#1d2126" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="24" r="3.5" fill="#faf6ee"/></symbol>
+  <symbol id="i-hv" viewBox="0 0 48 48"><path d="M20.5 5.5a4 4 0 0 1 7 0l17 31a4 4 0 0 1-3.5 6H7a4 4 0 0 1-3.5-6z" fill="#ffd21f"/><path d="M24 9.5 41 40H7z" fill="none" stroke="#1d2126" stroke-width="3" stroke-linejoin="round"/><path d="m26.5 17-8 11.5h5L21.3 37l8.2-11.5h-5z" fill="#1d2126"/></symbol>
+  <g id="lg-word" font-family="'Bowlby One','Arial Black',Impact,sans-serif"><text x="14" y="164" font-size="138" textLength="94" lengthAdjust="spacingAndGlyphs">T</text><text x="236" y="164" font-size="138" textLength="104" lengthAdjust="spacingAndGlyphs">R</text><text x="340" y="164" font-size="138" textLength="108" lengthAdjust="spacingAndGlyphs">Q</text><text x="448" y="164" font-size="138" textLength="98" lengthAdjust="spacingAndGlyphs">U</text><text x="546" y="164" font-size="138" textLength="82" lengthAdjust="spacingAndGlyphs">E</text></g>
+  <path id="lg-nut" d="M137 58h58a13 13 0 0 1 11 7l25 44a13 13 0 0 1 0 13l-25 44a13 13 0 0 1-11 7h-58a13 13 0 0 1-11-7l-25-44a13 13 0 0 1 0-13l25-44a13 13 0 0 1 11-7z"/><path id="lg-wrench" d="M80 200a50 50 0 0 1 47 33l63-3v-14a16 16 0 0 1 16-16h388a22 22 0 0 1 22 22v64a22 22 0 0 1-22 22H206a16 16 0 0 1-16-16v-14l-63-3a50 50 0 1 1-47-75z"/>
+  <g id="lg-all"><use href="#lg-word"/><use href="#lg-nut"/><use href="#lg-wrench"/></g>
+  <symbol id="i-logo" viewBox="-14 18 672 318">
+    <g transform="rotate(-2.5 320 170)">
+      <use href="#lg-all" fill="#14171c" stroke="#14171c" stroke-width="35" stroke-linejoin="round" y="9" opacity=".5"/>
+      <use href="#lg-all" fill="#14171c" stroke="#14171c" stroke-width="32" stroke-linejoin="round"/>
+      <use href="#lg-all" fill="#faf6ee" stroke="#faf6ee" stroke-width="24" stroke-linejoin="round"/>
+      <use href="#lg-word" fill="#8f3c05" stroke="#8f3c05" stroke-width="5" stroke-linejoin="round" y="5"/>
+      <use href="#lg-word" fill="url(#gOrange)"/>
+      <use href="#lg-nut" fill="#8a5207" stroke="#8a5207" stroke-width="5" y="5"/><use href="#lg-nut" fill="url(#gGold)"/>
+      <path d="M141 68h50l26 47" fill="none" stroke="#fff6cf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+      <circle cx="166" cy="116" r="33" fill="#1d2126" stroke="#8a5207" stroke-width="5"/><path d="M175 88 146 122h16l-6 25 30-36h-16z" fill="#ffd21f"/>
+      <use href="#lg-wrench" fill="#0b0d10" y="4"/><use href="#lg-wrench" fill="#1d2126"/>
+      <path d="M190 230v-14a16 16 0 0 1 16-16h360v18H214a10 10 0 0 0-10 10z" fill="#3b434d"/>
+      <path d="M566 200h28a22 22 0 0 1 22 22v64a22 22 0 0 1-22 22h-28z" fill="url(#gOrange)"/><path d="M579 212v84M592 212v84M604 218v72" stroke="#8f3c05" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="80" cy="250" r="39" fill="url(#gSteel)"/><circle cx="80" cy="250" r="25" fill="#1d2126"/><rect x="67" y="237" width="26" height="26" rx="4" fill="url(#gSteel)" transform="rotate(12 80 250)"/><circle cx="80" cy="250" r="5" fill="#1d2126"/>
+      <path d="M127 238l63-3v38l-63-3z" fill="url(#gSteel)"/><path d="M140 237v13M152 237v18M164 236v13M176 236v18" stroke="#1d2126" stroke-width="4" stroke-linecap="round"/>
+      <text x="214" y="288" font-family="'Bowlby One','Arial Black',Impact,sans-serif" font-size="94" textLength="336" lengthAdjust="spacingAndGlyphs" fill="#faf6ee">THIEF</text>
+    </g>
+  </symbol>
+</defs></svg>
+
+
+<div id="ui">
+  <!-- loading -->
+  <section class="screen" id="s-loading" aria-label="Loading">
+    <div class="load-stickers" aria-hidden="true">
+      <span class="die d1"><svg><use href="#i-cone"/></svg></span><span class="die d2"><svg><use href="#i-hv"/></svg></span>
+      <span class="die d3"><svg><use href="#i-tyre"/></svg></span><span class="die d4"><svg><use href="#i-magnet"/></svg></span>
+      <span class="die d5"><svg><use href="#i-nut"/></svg></span><span class="die d6"><svg><use href="#i-impact"/></svg></span>
+    </div>
+    <div class="load-mid">
+      <div class="logo-slot"><svg class="logo" role="img" aria-label="Torque Thief"><use href="#i-logo"/></svg><span class="team">Wattage Racing</span></div>
+      <div class="pack pack-h" id="load-pack" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="cells"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div></div>
+      <p class="load-note">Charging the accumulator</p>
+    </div>
+  </section>
+
+  <!-- menu -->
+  <section class="screen" id="s-menu" aria-label="Main menu" hidden>
+    <div class="menu-bank">
+      <span class="chip" title="Hex nuts banked"><svg><use href="#i-nut"/></svg><b id="m-nuts">0</b><span class="sr">hex nuts</span></span>
+      <span class="chip" title="10mm sockets found"><svg><use href="#i-socket"/></svg><b id="m-sockets">0</b><span class="sr">10mm sockets</span></span>
+    </div>
+    <div class="menu-tools">
+      <button class="key quality" data-act="quality" aria-label="Graphics quality"><svg><use href="#i-dial"/></svg><span class="q-label">Auto</span></button>
+      <button class="key mute" data-act="mute" aria-label="Mute sound" aria-pressed="false"><svg><use href="#i-sound"/></svg></button>
+    </div>
+    <div class="menu-top">
+      <div class="logo-slot"><svg class="logo" role="img" aria-label="Torque Thief"><use href="#i-logo"/></svg><span class="team">Wattage Racing</span></div>
+    </div>
+    <div class="menu-sheet sheet">
+      <div class="sheet-head"><h2>Tech inspection</h2></div>
+      <div class="plate best-plate"><i class="screw a"></i><i class="screw b"></i><span>Best</span><b id="m-best">0</b></div>
+      <ul class="missions" id="m-missions"></ul>
+    </div>
+    <div class="menu-go">
+      <div class="go-row">
+        <button class="btn btn-play" data-act="play"><svg><use href="#i-play"/></svg><span>Play</span></button>
+        <button class="btn btn-2 btn-board" data-scores aria-label="Leaderboard"><svg><use href="#i-trophy"/></svg></button>
+      </div>
+      <p class="howto"><span class="on-touch">Swipe to dodge, jump and roll. Double-tap to send it.</span><span class="on-keys">Arrow keys to dodge, jump and roll. Space to send it.</span></p>
+    </div>
+  </section>
+
+  <!-- in game -->
+  <section class="screen" id="s-hud" aria-label="Game status" hidden>
+    <div class="danger" aria-hidden="true"><i class="danger-glow"></i><i class="danger-tape"></i></div>
+    <div class="board">
+      <div class="digits" id="h-score" role="img" aria-label="Score"></div>
+      <span class="mult" id="h-mult">x1</span>
+    </div>
+    <div class="tags"><span class="tag tag-nut"><svg><use href="#i-nut"/></svg><b id="h-nuts">0</b></span><span class="tag tag-dist"><b id="h-dist">0</b> m</span></div>
+    <button class="key pause" data-act="pause" aria-label="Pause" tabindex="-1"><svg><use href="#i-pause"/></svg></button>
+    <div class="powers" id="h-powers"></div>
+    <div class="packwrap" id="h-pack">
+      <div class="pack pack-v"><i class="lug l"></i><i class="lug r"></i><div class="cells"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div><svg class="pack-bolt"><use href="#i-bolt"/></svg></div>
+      <button class="send" id="h-send" data-act="boost" tabindex="-1" aria-label="Full send" disabled>
+        <svg class="burst" viewBox="0 0 120 120" aria-hidden="true"><path class="b0"/><path class="b1"/><path class="b2"/></svg>
+        <span class="send-in"><svg><use href="#i-bolt"/></svg><b>Full<br>send</b></span>
+        <span class="send-hint"><span class="on-touch">Double-tap</span><span class="on-keys">Space</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- transient feedback, above the HUD -->
+  <div id="fx" aria-hidden="true">
+    <div class="edge edge-hit"></div><div class="edge edge-pickup"></div><div class="edge edge-boost"></div>
+    <div class="zone" id="zone"><div class="zone-tape"><b></b><span></span></div></div>
+    <div class="tut" id="tut"><div class="tut-art"></div><b class="tut-text"></b></div>
+    <div class="toasts" id="toasts"></div>
+    <div class="bark" id="bark"><span class="bark-who">Chief Mo</span><p></p></div>
+    <div class="count" id="count"><b></b></div>
+  </div>
+
+  <!-- paused -->
+  <section class="screen" id="s-paused" role="dialog" aria-label="Paused" hidden>
+    <div class="card">
+      <h2 class="title-sticker">Paused</h2>
+      <button class="btn btn-go" data-act="resume"><svg><use href="#i-play"/></svg><span>Resume</span></button>
+      <div class="pair">
+        <button class="btn btn-2" data-act="restart"><svg><use href="#i-again"/></svg><span>Restart</span></button>
+        <button class="btn btn-2" data-act="home"><svg><use href="#i-home"/></svg><span>Menu</span></button>
+      </div>
+      <div class="pair">
+        <button class="key quality" data-act="quality" aria-label="Graphics quality"><svg><use href="#i-dial"/></svg><span class="q-label">Auto</span></button>
+        <button class="key mute wide" data-act="mute" aria-label="Mute sound" aria-pressed="false"><svg><use href="#i-sound"/></svg><span class="mute-label">Sound on</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- results -->
+  <section class="screen" id="s-over" role="dialog" aria-label="Run results" hidden>
+    <div class="over-top">
+      <h2 class="busted"><svg viewBox="0 0 520 170" role="img" aria-label="Busted!"><g font-family="'Bowlby One','Arial Black',Impact,sans-serif" font-size="118" text-anchor="middle"><text class="k0" x="260" y="126" textLength="456" lengthAdjust="spacingAndGlyphs">Busted!</text><text class="k1" x="260" y="126" textLength="456" lengthAdjust="spacingAndGlyphs">Busted!</text><text class="k2" x="260" y="126" textLength="456" lengthAdjust="spacingAndGlyphs">Busted!</text></g></svg></h2>
+      <p class="quip" id="o-quip"></p>
+    </div>
+    <div class="over-sheet sheet">
+      <div class="sheet-head"><h2>Timing sheet</h2><span class="sheet-count" id="o-zone"></span></div>
+      <div class="total"><span class="total-l"><span>Score</span><span class="total-n"><small id="o-best">Best 0</small><span class="stamp newbest" id="o-new">New best</span></span></span><b id="o-score">0</b></div>
+      <dl class="splits">
+        <div><dt>Distance</dt><dd><b id="o-dist">0</b> m</dd></div>
+        <div><dt>Hex nuts</dt><dd><svg><use href="#i-nut"/></svg><b id="o-nuts">0</b></dd></div>
+        <div><dt>Sockets</dt><dd><svg><use href="#i-socket"/></svg><b id="o-sockets">0</b></dd></div>
+      </dl>
+      <button class="post" id="o-post" data-scores><svg><use href="#i-trophy"/></svg><span id="o-post-txt">Post to the leaderboard</span></button>
+      <ul class="missions" id="o-missions"></ul>
+    </div>
+    <div class="over-go">
+      <button class="btn btn-2 btn-icon" data-act="home" aria-label="Back to menu"><svg><use href="#i-home"/></svg></button>
+      <button class="btn btn-go" data-act="restart"><svg><use href="#i-again"/></svg><span>Run again</span></button>
+    </div>
+  </section>
+  <!-- leaderboard, on top of the menu or the results -->
+  <section class="screen" id="s-board" role="dialog" aria-modal="true" aria-label="Leaderboard" hidden>
+    <div class="board-sheet sheet">
+      <div class="sheet-head"><h2>Leaderboard</h2><button class="b-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div>
+      <form class="b-form" id="b-form" autocomplete="off" hidden>
+        <label for="b-name">Post <b id="b-run">0</b> as</label>
+        <div class="b-row"><input id="b-name" name="nick" type="text" maxlength="14" placeholder="Nickname" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="b-post" id="b-post" type="submit">Post</button></div>
+        <p>Anyone can see this, so use a nickname.</p>
+      </form>
+      <p class="b-said" id="b-said" role="status"></p>
+      <div class="b-tabs" role="tablist"><button type="button" role="tab" data-view="all" aria-selected="true">All time</button><button type="button" role="tab" data-view="week" aria-selected="false">This week</button></div>
+      <div class="b-body"><ol class="b-list" id="b-list"></ol><div class="b-note" id="b-note" hidden><p></p><button class="b-retry" type="button" hidden>Try again</button></div></div>
+      <ol class="b-own" id="b-own" hidden></ol>
+    </div>
+  </section>
+
+  <div class="sr" id="live" aria-live="polite"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// Torque Thief leaderboard. Paste this whole file into Firebase console > Firestore > Rules, then press Publish.
+// Anyone can read the boards. A player can only write their own row, only upwards, and only with numbers the game could produce.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Weeks start on Monday 00:00 UTC, counted the same way as weekNo() in js/board.js.
+    function week() {
+      return math.floor((request.time.toMillis() / 86400000.0 + 3) / 7);
+    }
+
+    function accepting(board) {
+      return board == 'all' || board == 'w' + string(week());
+    }
+
+    function goodName(n) {
+      return n is string
+        && n.matches('[A-Za-z0-9][A-Za-z0-9 _.-]{0,12}[A-Za-z0-9]')
+        && !n.lower().matches('.*(fuck|shit|cunt|bitch|nigg|fagg|whore|slut|dick|penis|vagina|porn|nazi|hitler|kkk|retard).*');
+    }
+
+    function goodRun(d) {
+      return d.keys().hasOnly(['name', 'score', 'dist', 'mult', 'at'])
+        && d.keys().hasAll(['name', 'score', 'dist', 'mult', 'at'])
+        && goodName(d.name)
+        && d.score is int && d.dist is int && d.mult is int
+        && d.dist >= 1 && d.dist <= 100000
+        && d.mult >= 1 && d.mult <= 300
+        && d.score >= 1 && d.score <= d.mult * (d.dist * 10 + 3000)
+        && d.at == request.time;
+    }
+
+    match /boards/{board}/scores/{player} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == player
+        && accepting(board) && goodRun(request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == player
+        && accepting(board) && goodRun(request.resource.data)
+        && request.resource.data.score >= resource.data.score
+        && request.time > resource.data.at + duration.value(3, 's');
+      allow delete: if false;
+    }
+  }
+}
