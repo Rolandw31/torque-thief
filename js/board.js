@@ -10,7 +10,8 @@ const KEY = 'torque-thief-player', TOP = 25, FRESH = 30e3;
 
 /** Weeks start on Monday, 00:00 UTC. firestore.rules works out the same number, so only the current week accepts scores. */
 export const weekNo = (ms = Date.now()) => Math.floor((ms / 864e5 + 3) / 7);
-const path = (view) => (view === 'week' ? 'w' + weekNo() : 'all');
+// Security rules turn math.floor() into text as "2973.0", so that is how a week is named on both sides.
+const path = (view) => (view === 'week' ? `w${weekNo()}.0` : 'all');
 
 const RUDE = /fuck|shit|cunt|bitch|nigg|fagg|whore|slut|dick|penis|vagina|porn|nazi|hitler|kkk|(^|[^gd])rape|retard/;
 /** Empty string when the name is fine, otherwise what to tell the player. The rules file checks the same things on the server. */

@@ -14,7 +14,7 @@ An original 3D endless chase game. Shim the ferret has made off with the good to
 
 Those two values only identify the project, so they are fine in public code. `firestore.rules` decides who can read and write.
 
-To remove a score, delete its row in Firestore under `boards/all/scores` and under this week's board, for example `boards/w2973/scores`.
+To remove a score, delete its row in Firestore under `boards/all/scores` and under this week's board, for example `boards/w2973.0/scores`.
 
 ## Run it locally
 

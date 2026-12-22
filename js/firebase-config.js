@@ -1,7 +1,7 @@
-// Paste the two values from Firebase console > Project settings > General > Your apps (web app).
+// These two values come from Firebase console > Project settings > General > Your apps (web app).
 // They only identify the project, so they are fine in public code. What people may read or write is decided by firestore.rules.
-// While these are blank the game simply runs without a leaderboard.
+// Leave them blank and the game simply runs without a leaderboard.
 export const FIREBASE = {
-  apiKey: '',
-  projectId: '',
+  apiKey: 'AIzaSyAlnT7WWaJrs4PLeO9D-Q3M1pii5WvEvKo',
+  projectId: 'torque-thief',
 };
