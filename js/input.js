@@ -1,20 +1,32 @@
 // Touch, mouse, keyboard and gamepad, all reduced to: left, right, up, down, boost, pause, mute.
 export function createInput(el, on) {
-  let x0 = 0, y0 = 0, id = null, moved = false, lastTap = 0, lx = 0, ly = 0;
-  const TH = () => Math.max(18, Math.min(innerWidth, innerHeight) * .045);
-  el.addEventListener('pointerdown', (e) => { if (id !== null) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; moved = false; on('touch'); });
-  addEventListener('pointermove', (e) => {
-    if (e.pointerId !== id) return; const dx = e.clientX - x0, dy = e.clientY - y0;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < TH()) return;
-    on(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
-    // re-arm from here: one long drag can chain several moves, but needs fresh travel for each
-    x0 = e.clientX; y0 = e.clientY; if (moved) return; moved = true;
-  });
-  const end = (e) => {
-    if (e.pointerId !== id) return; id = null; if (moved || e.type === 'pointercancel') return;
-    const t = performance.now(); if (t - lastTap < 320 && Math.hypot(e.clientX - lx, e.clientY - ly) < 60) { on('boost'); lastTap = 0; } else lastTap = t; lx = e.clientX; ly = e.clientY;
+  // One touch makes one move. However far the finger travels, nothing more happens until it lifts and swipes again.
+  // Touches are tracked separately, so a thumb resting on the screen never blocks the other one.
+  const touches = new Map(), TH = () => Math.max(18, Math.min(innerWidth, innerHeight) * .045);
+  let lastTap = 0, lx = 0, ly = 0, lastDir = '', lastAt = -1e9;
+  const read = (t, e, lifted) => {
+    if (t.used) return;
+    const dx = e.clientX - t.x, dy = e.clientY - t.y, ax = Math.abs(dx), ay = Math.abs(dy), far = Math.max(ax, ay), th = TH();
+    if (far < th) return;
+    // a diagonal start is ambiguous: let it travel a little further before choosing, since there is no second guess
+    if (!lifted && far < th * 2 && far < Math.min(ax, ay) * 1.3) return;
+    t.used = true;
+    const dir = ax > ay ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'), now = e.timeStamp;
+    // two fingers landing together, or a touch that breaks up mid-swipe, is still one swipe
+    // (timed by the finger, not by when we got round to it: after a slow frame, two real swipes arrive back to back)
+    if (dir === lastDir && now - lastAt < 110) return;
+    lastDir = dir; lastAt = now; on(dir);
   };
-  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  el.addEventListener('pointerdown', (e) => { touches.set(e.pointerId, { x: e.clientX, y: e.clientY, used: false }); on('touch'); });
+  addEventListener('pointermove', (e) => { const t = touches.get(e.pointerId); if (t) read(t, e, false); });
+  addEventListener('pointercancel', (e) => touches.delete(e.pointerId));
+  addEventListener('pointerup', (e) => {
+    const t = touches.get(e.pointerId); if (!t) return; touches.delete(e.pointerId);
+    read(t, e, true); if (t.used) return; // a very fast flick may only show its distance on lift
+    const now = e.timeStamp;
+    if (now - lastTap < 320 && Math.hypot(e.clientX - lx, e.clientY - ly) < 60) { on('boost'); lastTap = 0; } else lastTap = now;
+    lx = e.clientX; ly = e.clientY;
+  });
   const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'boost', Escape: 'pause', KeyP: 'pause', KeyM: 'mute', Enter: 'enter' };
   addEventListener('keydown', (e) => {
     const k = KEYS[e.code]; if (!k || e.metaKey || e.ctrlKey || e.altKey) return;
